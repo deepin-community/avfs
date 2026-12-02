@@ -1,0 +1,39 @@
+From 600c3b3b4d3e95b9d91932360725f01479b75d1a Mon Sep 17 00:00:00 2001
+From: wangrong <wangrong@uniontech.com>
+Date: Wed, 2 Dec 2026 16:27:40 +0800
+Subject: [PATCH] fix(fuse): replace undefined FUSE_FILL_DIR_DEFAULTS with 0
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+FUSE_FILL_DIR_DEFAULTS was only added in libfuse 3.17, which breaks
+the build on older fuse3 releases. Its value is 0, so use 0 directly
+for compatibility with all fuse3 versions.
+
+FUSE_FILL_DIR_DEFAULTS 宏在 libfuse 3.17 才引入，导致旧版 fuse3 环境
+下编译失败。该宏的值即为 0，直接替换为 0 以兼容所有 fuse3 版本。
+
+Log: 修复旧版 fuse3 下 FUSE_FILL_DIR_DEFAULTS 未定义导致的编译失败
+PMS: TASK-398327
+Influence: fuse/avfsd.c 在 libfuse 3.17 以下版本可正常编译，readdir 填充行为不变。
+Signed-off-by: wangrong <wangrong@uniontech.com>
+---
+ fuse/avfsd.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/fuse/avfsd.c b/fuse/avfsd.c
+index cf5e972..93981d3 100644
+--- a/fuse/avfsd.c
++++ b/fuse/avfsd.c
+@@ -96,7 +96,7 @@ static int avfsd_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
+         st.st_ino = de->d_ino;
+         st.st_mode = de->d_type << 12;
+ #if LIBFUSE_VERSION == 3
+-        if (filler(buf, de->d_name, &st, 0, FUSE_FILL_DIR_DEFAULTS))
++        if (filler(buf, de->d_name, &st, 0, 0))
+             break;
+ #else
+         if (filler(buf, de->d_name, &st, 0))
+-- 
+2.20.1
+
