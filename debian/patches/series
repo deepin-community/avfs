@@ -2,3 +2,5 @@ umountavfs
 extfs
 configure
 udar
+fix-read-stuck-when-reenter-mountpoint.patch
+fix-fuse-replace-undefined-FUSE_FILL_DIR_DEFAULTS-with-0.patch
